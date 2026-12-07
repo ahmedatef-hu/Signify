@@ -1,0 +1,13 @@
+{
+  "name": "signify",
+  "private": true,
+  "workspaces": [
+    "signify-react"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=signify-react",
+    "build": "npm run build --workspace=signify-react",
+    "lint": "npm run lint --workspace=signify-react",
+    "preview": "npm run preview --workspace=signify-react"
+  }
+}

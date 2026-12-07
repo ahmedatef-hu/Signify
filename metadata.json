@@ -1,0 +1,8 @@
+{
+  "name": "Signify",
+  "description": "منصة ذكية لترجمة لغة الإشارة إلى صوت والعكس باستخدام الذكاء الاصطناعي وأفاتار ثلاثي الأبعاد.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

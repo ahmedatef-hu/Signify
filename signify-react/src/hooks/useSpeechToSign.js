@@ -4,7 +4,7 @@ export const useSpeechToSign = (onRecognized) => {
   const [isListening, setIsListening] = useState(false);
   const [recognizedText, setRecognizedText] = useState('اضغط "ابدأ الاستماع" للبدء...');
   const [currentAnimation, setCurrentAnimation] = useState(null);
-  
+
   const recognitionRef = useRef(null);
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export const useSpeechToSign = (onRecognized) => {
 
   const startListening = useCallback(() => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      alert('المتصفح لا يدعم التعرف على الصوت');
+      setRecognizedText('المتصفح لا يدعم التعرف على الصوت — يمكنك استخدام مدخل النص أدناه');
       return;
     }
 
@@ -27,7 +27,7 @@ export const useSpeechToSign = (onRecognized) => {
 
     recognitionRef.current.onstart = () => {
       setIsListening(true);
-      setRecognizedText('الاستماع...');
+      setRecognizedText('جارٍ الاستماع...');
     };
 
     recognitionRef.current.onresult = (event) => {
@@ -52,9 +52,14 @@ export const useSpeechToSign = (onRecognized) => {
     };
 
     recognitionRef.current.onerror = (event) => {
-      console.error('Speech recognition error:', event.error);
       setIsListening(false);
-      setRecognizedText('حدث خطأ في التعرف على الصوت');
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setRecognizedText('تم رفض إذن الميكروفون — يرجى السماح بالوصول للميكروفون أو كتابة النص أدناه');
+      } else if (event.error === 'no-speech') {
+        setRecognizedText('لم يتم التقاط صوت — حاول التحدث بوضوح أو اكتب النص أدناه');
+      } else {
+        setRecognizedText('تعذر التعرف على الصوت — يمكنك كتابة النص أدناه');
+      }
     };
 
     recognitionRef.current.onend = () => {
@@ -63,9 +68,9 @@ export const useSpeechToSign = (onRecognized) => {
 
     try {
       recognitionRef.current.start();
-    } catch (error) {
-      console.error('Failed to start recognition:', error);
+    } catch {
       setIsListening(false);
+      setRecognizedText('تعذر بدء الاستماع — يمكنك كتابة النص أدناه');
     }
   }, []);
 
